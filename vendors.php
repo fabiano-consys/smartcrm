@@ -59,6 +59,7 @@ if (!isset($_COOKIE['user_key']))
 include 'crm_001_conn.php';
 
 $edit_id = isset($_GET['sourceid']) ? $_GET['sourceid'] : 0;
+$is_new  = isset($_GET['new']) ? 1 : 0;
 
 $date="";
 $type="";
@@ -75,7 +76,10 @@ if ($edit_id)
     $type  = $row['type'];
     $name  = $row['name'];
     $token = $row['token'];
+}
 
+if ($edit_id || $is_new)
+{
 ?>
 
 <form method="post" action="vendors_ajax.php" onsubmit="return validate_form();">
@@ -103,7 +107,7 @@ if ($edit_id)
 
 <tr>
 <td>Token</td>
-<td><?=$token?></td>
+<td><?=$edit_id ? $token : '<i>Generated automatically on save</i>'?></td>
 </tr>
 
 <tr>
@@ -121,12 +125,12 @@ if ($edit_id)
 
 }
 
-if (!$edit_id)
+if (!$edit_id && !$is_new)
 {
 
 ?>
 
-<b>Vendor List</b><br><br>
+<b>Vendor List</b> &nbsp; <button type="button" onclick="location.href='index.php?sc=vendors&new=1'">+ New Vendor</button><br><br>
 
 <style>
 #myTable th,

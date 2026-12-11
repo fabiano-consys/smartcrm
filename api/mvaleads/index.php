@@ -38,7 +38,17 @@ if (!$authHeader || !preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
 
 $incomingToken = $matches[1];
 
-if (!in_array($incomingToken,$VALID_TOKEN)) {
+$tokenOk = in_array($incomingToken,$VALID_TOKEN);
+
+// Not in the list above: check vendors created on the Traffic Vendors page
+if (!$tokenOk) {
+    include 'crm_001_conn.php';
+    $tk  = mysqli_real_escape_string($dbh,$incomingToken);
+    $res = mysqli_query($dbh,"SELECT sourceid FROM sources WHERE BINARY token='$tk' LIMIT 1");
+    $tokenOk = ($res && mysqli_num_rows($res) > 0);
+}
+
+if (!$tokenOk) {
     http_response_code(403);
     echo json_encode([
         "status" => "rejected",

@@ -1,5 +1,11 @@
 <?
 session_start();
+if (!isset($_COOKIE['user_key']))
+{
+    echo "You need to login";
+    exit;
+}
+
 include 'crm_001_conn.php';
 
 function clean($s){
@@ -26,6 +32,8 @@ if ($action == "save")
     }
     else
     {
+        $token = bin2hex(random_bytes(32)); // 64 chars, same length as existing tokens
+
         $sql="INSERT INTO sources
             (date,type,name,token)
         VALUES
